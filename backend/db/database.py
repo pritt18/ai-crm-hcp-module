@@ -17,7 +17,6 @@ DEFAULT_SQLITE_PATH = os.path.join(BASE_DIR, "crm.db")
 
 
 def _load_backend_env() -> None:
-    """Load backend/.env as the authoritative config source and warn on OS env conflicts."""
     if not os.path.exists(ENV_PATH):
         return
 
@@ -67,8 +66,6 @@ _db_initialized = False
 
 
 class Interaction(Base):
-    """SQLAlchemy model persisting complete HCP interaction logs (SQLite/PostgreSQL/MySQL)."""
-
     __tablename__ = "interactions"
 
     id = Column(String(64), primary_key=True, index=True)
@@ -88,7 +85,6 @@ class Interaction(Base):
 
 
 def _ensure_mysql_database_exists(target_engine) -> None:
-    """Create the MySQL schema/database if it does not yet exist (e.g. fresh XAMPP MySQL)."""
     url_obj = target_engine.url
     if not url_obj.drivername.startswith("mysql") or not url_obj.database:
         return
@@ -112,7 +108,6 @@ def _ensure_mysql_database_exists(target_engine) -> None:
 
 
 def init_db() -> None:
-    """Create database/tables and migrate missing columns safely across SQLite, PostgreSQL, and MySQL."""
     global _db_initialized
     if engine.dialect.name == "mysql":
         _ensure_mysql_database_exists(engine)
@@ -149,13 +144,11 @@ def init_db() -> None:
 
 
 def ensure_db_initialized() -> None:
-    """Initialize DB lazily if startup ran while the database server was offline."""
     if not _db_initialized:
         init_db()
 
 
 def check_db_connection() -> dict:
-    """Verify database connectivity and return dialect info (without exposing credentials)."""
     ensure_db_initialized()
     with engine.connect() as conn:
         conn.execute(text("SELECT 1"))
@@ -201,7 +194,6 @@ def get_interaction_by_id(interaction_id: str) -> dict | None:
 
 
 def upsert_interaction(data: dict, interaction_id: str | None = None) -> dict:
-    """Create or update an interaction record in SQL and return the saved dict."""
     ensure_db_initialized()
     db = SessionLocal()
     try:

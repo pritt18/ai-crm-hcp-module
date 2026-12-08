@@ -18,7 +18,6 @@ VALID_INTERACTION_TYPES = ["Meeting", "Call", "Email", "Virtual", "Conference"]
 
 
 def get_llm(temperature: float = 0.0) -> ChatGroq:
-    """Lazily create a ChatGroq instance using GROQ_API_KEY from environment."""
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key or api_key == "your_api_key_here":
         raise RuntimeError("GROQ_API_KEY is not configured in backend/.env")

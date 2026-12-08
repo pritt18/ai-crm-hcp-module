@@ -3,8 +3,6 @@ from pydantic import BaseModel, Field
 
 
 class InteractionData(BaseModel):
-    """Structured CRM interaction fields matching the Log HCP Interaction form."""
-
     id: Optional[str] = None
     hcp_name: str = ""
     interaction_type: str = "Meeting"
