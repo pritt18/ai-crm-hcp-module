@@ -2,336 +2,162 @@
 
 ## 📌 Overview
 
-This project is an **AI-powered CRM module** designed for Healthcare Professionals (HCPs).  
+This project is an **AI-powered CRM module** designed for Healthcare Professionals (HCPs).
 It enables users to log interactions using a **conversational AI assistant** instead of manually filling forms.
 
-The system uses **LangGraph + Groq LLM** to extract structured information such as:
-- HCP Name
-- Interaction Type
-- Topics Discussed
-- Sentiment
-- Materials Shared
-- Follow-up Actions
-
-⚠️ The interaction form is fully AI-controlled.  
-Users do not manually edit the form. All updates are performed through LangGraph tools powered by Groq LLM.
-
-This project follows an **AI-first workflow** where the conversational assistant controls the structured CRM form using LangGraph and LLM-based tools.
+The left **Log HCP Interaction** form is strictly non-editable manually and is controlled through the right **AI Assistant** chat panel via an LLM-driven **LangGraph `StateGraph`** agent powered by **Groq**.
 
 ---
 
-# 🚀 Features
+## 🚀 Features
 
-- 🤖 AI chat-based interaction logging
-- 📋 Automatic form filling from natural language
-- ✏️ Edit interaction using conversational commands
-- 🧠 LLM-powered summarization & entity extraction
-- 🔄 Real-time form updates using Redux
-- ⚡ FastAPI backend with LangGraph routing
-- 🎨 Modern CRM-style responsive UI
-- 💬 Conversational AI assistant panel
+- Split-screen UI: read-only **Log HCP Interaction** form on the left + **AI Assistant** chat on the right
+- LLM-driven **LangGraph `StateGraph`** agent with tool binding (`ChatGroq` + `ToolNode`)
+- **5 LangGraph Tools**:
+  1. `log_interaction_tool` — extracts structured interaction fields (`hcp_name`, `interaction_type`, `date`, `time`, `attendees`, `topics`, `materials_shared`, `samples`, `sentiment`, `outcomes`, `follow_up`, `ai_suggested_followups`)
+  2. `edit_interaction_tool` — updates **only** the fields explicitly requested while preserving all unchanged fields
+  3. `summarize_interaction_tool` — generates a structured executive summary of the interaction or voice note
+  4. `suggest_followup_tool` — generates actionable follow-up suggestions and adds follow-ups via AI
+  5. `extract_entities_tool` — extracts medical/CRM entities (HCP, therapeutic area, products, materials, sentiment, signals)
+- Real-time Redux state synchronization (`UPDATE_FORM`, `RESET_FORM`)
+- SQL database persistence supporting **PostgreSQL**, **MySQL**, or **SQLite** via `DATABASE_URL`
 
 ---
 
-# 🧰 Tech Stack
+## 🧰 Tech Stack
 
-## Frontend
-- React.js
-- Redux
+### Frontend
+- React.js (`react`, `react-dom`)
+- Redux (`redux`, `react-redux`)
 - Axios
-- CSS3 (Modern CRM UI)
+- Google `Inter` font
 
-## Backend
-- Python
-- FastAPI
-- LangGraph
-- Groq API (`llama-3.3-70b-versatile`)
-
-## Database
-- SQLite
-- SQLAlchemy ORM
+### Backend
+- Python (FastAPI, Uvicorn, Pydantic)
+- LangGraph (`StateGraph`, `ToolNode`, `tools_condition`)
+- LangChain Groq (`langchain-groq`, `openai/gpt-oss-120b` default, configurable via `GROQ_MODEL`)
+- SQLAlchemy (`psycopg2-binary` for PostgreSQL, `pymysql` for MySQL, built-in `sqlite3` fallback)
 
 ---
 
-# 🧠 LangGraph AI Agent & Tools
+## ⚙️ Local Setup Instructions
 
-The application uses a **LangGraph agent** to dynamically route user requests to different AI tools based on intent detection.
-
-The LangGraph agent manages:
-- interaction logging
-- editing
-- summarization
-- follow-up recommendations
-- entity extraction
-
----
-
-# 🔧 Implemented LangGraph Tools
-
-## 1️⃣ Log Interaction Tool
-
-Extracts:
-- HCP Name
-- Interaction Type
-- Topics
-- Sentiment
-- Materials Shared
-- Follow-up
-
-The extracted data is automatically used to populate the CRM form.
-
-### Example:
-```text
-Today I met Dr. Sharma regarding diabetes treatment.
-The sentiment was positive and I shared brochures.
-```
-
----
-
-## 2️⃣ Edit Interaction Tool
-
-Updates specific fields through conversational instructions.
-
-### Example:
-```text
-Change sentiment to negative
-```
-
-Only the requested fields are updated while preserving existing data.
-
----
-
-## 3️⃣ Summarize Interaction Tool
-
-Generates a concise AI-generated summary of the interaction.
-
-### Example:
-```text
-Summarize interaction
-```
-
----
-
-## 4️⃣ Suggest Follow-up Tool
-
-Generates recommended next actions for the sales representative.
-
-### Example:
-```text
-Suggest follow up
-```
-
----
-
-## 5️⃣ Extract Entities Tool
-
-Extracts:
-- doctor names
-- diseases
-- sentiment
-- medical entities
-
-### Example:
-```text
-Extract entities
-```
-
----
-
-# 🖥️ System Architecture
-
-```text
-User Input
-   ↓
-React Chat UI
-   ↓
-FastAPI Backend
-   ↓
-LangGraph Agent
-   ↓
-Groq LLM
-   ↓
-Structured JSON Output
-   ↓
-Redux Store Update
-   ↓
-CRM Form Auto-Filled
-```
-
----
-
-# 📸 UI Screenshots
-
-## CRM Interaction Screen
-
-<img width="1365" height="681" alt="image" src="https://github.com/user-attachments/assets/191bd1cc-a57f-4b51-90ef-8003d865603d" />
-
-
-## AI Assistant Chat
-
-<img width="1365" height="679" alt="image" src="https://github.com/user-attachments/assets/1c366d32-244b-46d8-b9be-4bb28f065802" />
-
-<img width="1363" height="669" alt="image" src="https://github.com/user-attachments/assets/d1cbaa9a-11c5-49c8-9766-7c131985245d" />
-
----
-
-# ⚙️ Setup Instructions
-
-## 1️⃣ Clone Repository
+### 1. Clone Repository
 
 ```bash
 git clone https://github.com/pritt18/ai-crm-hcp-module.git
 cd ai-crm-hcp-module
 ```
 
----
-
-# 🔙 Backend Setup
+### 2. Backend Setup
 
 ```bash
 cd backend
-
 python -m venv venv
-
+# Windows:
 venv\Scripts\activate
+# macOS/Linux:
+# source venv/bin/activate
+
+pip install -r requirements.txt
 ```
 
-Install dependencies:
+Copy `backend/.env.example` to `backend/.env` and configure your credentials:
 
-```bash
-pip install fastapi uvicorn python-dotenv langgraph groq sqlalchemy
+```env
+GROQ_API_KEY=your_api_key_here
+GROQ_MODEL=openai/gpt-oss-120b
+ENVIRONMENT=development
+CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+
+# Optional: configure PostgreSQL or MySQL (defaults to local SQLite if blank)
+# DATABASE_URL=postgresql://user:password@host:5432/dbname?sslmode=require
+# DATABASE_URL=mysql+pymysql://root:@localhost:3306/ai_crm
+DATABASE_URL=
 ```
 
-Run backend server:
+Start the FastAPI server:
 
 ```bash
 uvicorn main:app --reload
 ```
 
-Backend runs on:
+Backend runs on `http://127.0.0.1:8000`.
 
-```text
-http://127.0.0.1:8000
-```
-
----
-
-# 🎨 Frontend Setup
+### 3. Frontend Setup
 
 ```bash
 cd frontend
-
 npm install
-
 npm start
 ```
 
-Frontend runs on:
-
-```text
-http://localhost:3000
-```
-
----
-
-# 🔐 Environment Variables
-
-Create a `.env` file inside the `backend` folder.
+Frontend runs on `http://localhost:3000`. Optional `frontend/.env`:
 
 ```env
-GROQ_API_KEY=your_api_key_here
+REACT_APP_API_URL=http://127.0.0.1:8000
 ```
-
-⚠️ Never upload `.env` to GitHub.
 
 ---
 
-# 🧪 Example Prompts
+## 🚀 Production Deployment (Vercel + Render + Hosted PostgreSQL)
 
-## Log Interaction
+### Backend (Render)
+- **Root Directory**: `backend`
+- **Build Command**: `pip install -r requirements.txt`
+- **Start Command**: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+- **Environment Variables**: `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b`, `DATABASE_URL`, `ENVIRONMENT=production`, `CORS_ORIGINS=https://your-app.vercel.app`
+
+### Frontend (Vercel)
+- **Root Directory**: `frontend`
+- **Build Command**: `npm run build`
+- **Output Directory**: `build`
+- **Environment Variables**: `REACT_APP_API_URL=https://your-backend.onrender.com`
+
+---
+
+## 🧪 Running Tests
+
+### Backend (`pytest`)
+```bash
+cd backend
+pytest -v
+```
+
+### Frontend (`Jest` / Testing Library)
+```bash
+cd frontend
+npm test
+```
+
+---
+
+## 💬 Example Prompts
 
 ```text
-Today I met Dr. Sharma and discussed insulin therapy.
-The sentiment was positive and I shared brochures.
+Today I met with Dr. Smith and discussed product X efficiency. The sentiment was positive and I shared the brochures.
 ```
-
----
-
-## Edit Interaction
 
 ```text
-Change sentiment to negative
+Sorry, the name was actually Dr. John and the sentiment was negative.
 ```
-
----
-
-## Summarize Interaction
 
 ```text
-Summarize interaction
+Summarize this interaction
 ```
-
----
-
-## Suggest Follow-up
 
 ```text
-Suggest follow up
+Suggest follow-up actions
 ```
-
----
-
-## Extract Entities
 
 ```text
-Extract entities
+Extract medical and CRM entities
 ```
 
 ---
 
-# 🎥 Demo Video
+## 👨‍💻 Author
 
-The demo video demonstrates:
-- AI-driven form filling
-- LangGraph tool routing
-- Conversational editing
-- Redux state updates
-- Follow-up recommendations
-- Entity extraction
-- Full CRM workflow
-
----
-
-# 📚 Key Learnings
-
-- AI-first CRM workflow design
-- LangGraph agent architecture
-- LLM-powered structured data extraction
-- React + Redux state management
-- FastAPI backend integration
-- Conversational UI design
-- Full-stack AI application development
-
----
-
-# 📎 Submission Checklist
-
-- ✅ Frontend completed
-- ✅ Backend completed
-- ✅ LangGraph implemented
-- ✅ 5 AI tools implemented
-- ✅ Groq LLM integrated
-- ✅ Redux state management
-- ✅ GitHub repository uploaded
-- ✅ Demo video recorded
-
----
-
-# 👨‍💻 Author
-
-## Pritam Gangurde
-
+**Pritam Gangurde**
 - LinkedIn: https://www.linkedin.com/in/pritam-gangurde-b51528249
 - GitHub: https://github.com/pritt18
-
----
